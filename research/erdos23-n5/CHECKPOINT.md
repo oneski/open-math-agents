@@ -35,3 +35,7 @@ done
 - [FiniteRootCut.lean](FiniteRootCut.lean) proves the exact score identity for a finite alternative using k roots and two distinct additional vertices. Numerical six- and seven-vertex relaxations did not yield a certificate for the 99-edge case. Their floating-point solver output is exploratory.
 - [McKayCatalogue.lean](McKayCatalogue.lean) encodes the six graph6 records, their edge counts, twenty explicit edge-disjoint five-cycles per record, and optimal bipartitions. Exhaustiveness of McKay’s enumeration is still external. [Original archive](https://users.cecs.anu.edu.au/~bdm/data/minbip.tar)
 - [BCLNotes.md](BCLNotes.md) records the search for a usable coefficient certificate for the density tails. For the Ferudun route, a corrected weighted bound below 52/625 on the ordered cost density would suffice for 25 vertices. The earlier coefficient checks leave open whether that bound holds for the corrected combination.
+
+## Corrected row reconstruction
+
+[Exact replay and search checkpoint](certificate/README.md) records the follow-up test. Both corrected collections pass on the saved primal vector. An exact three-state obstruction shows why these two collections and edge density alone cannot certify the universal bound. The original indexed row pool was unavailable, and the fresh search did not obtain a complete replacement certificate.
