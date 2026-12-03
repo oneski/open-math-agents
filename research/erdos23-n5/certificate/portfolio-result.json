@@ -1,0 +1,30 @@
+{
+  "lower": "96613/365625",
+  "upper": "96613/365625",
+  "lower_decimal": 0.26424068376068377,
+  "upper_decimal": 0.26424068376068377,
+  "density": "198/625",
+  "costs": [
+    "96613/365625",
+    "96613/365625"
+  ],
+  "dual_weight": "4/5",
+  "density_price": "-93/130",
+  "support": [
+    {
+      "index": 1500,
+      "graph6": "I??CB@OK?",
+      "weight": "718/1625"
+    },
+    {
+      "index": 10863,
+      "graph6": "I?BvUqw]?",
+      "weight": "19217/162500"
+    },
+    {
+      "index": 12142,
+      "graph6": "I?rFf_{N?",
+      "weight": "71483/162500"
+    }
+  ]
+}
