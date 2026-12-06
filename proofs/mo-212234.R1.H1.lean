@@ -36,21 +36,6 @@ theorem diagonal_slice (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
   simp [integral_id, intervalIntegral.integral_const, t]
   ring
 
-theorem square_diagonal_l1 :
-    (∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, |x + y - 1|) = 1 / 3 := by
-  have h : (∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, |x + y - 1|) =
-      ∫ x in (0 : ℝ)..1, x^2 - x + 1/2 := by
-    apply integral_congr
-    intro x hx
-    apply diagonal_slice x
-    simpa [Set.uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1)] using hx
-  rw [h, intervalIntegral.integral_add (f := fun x : ℝ => x^2-x) (g := fun _ : ℝ => 1/2)
-      ((by fun_prop : Continuous (fun x : ℝ => x ^ 2 - x)).intervalIntegrable _ _)
-      intervalIntegrable_const,
-    intervalIntegral.integral_sub (f := fun x : ℝ => x^2) (g := fun x : ℝ => x)
-      ((continuous_id.pow 2).intervalIntegrable _ _) (continuous_id.intervalIntegrable _ _)]
-  norm_num [integral_pow, integral_id, intervalIntegral.integral_const]
-
 theorem square_affine_family (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     (∫ y in (0 : ℝ)..1, ∫ x in (0 : ℝ)..1, |x - 1/2 + t * (y - 1/2)|) =
       1/4 + t^2/12 := by
