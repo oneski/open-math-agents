@@ -35,95 +35,19 @@ namespace S47c401
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts prime_dvd_prime_pow kernel_balance_one)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd_mul)
 
-/-- `powMod v f b e` is `b ^ e % v` when `e < 256 ^ f`. -/
-def powMod (v : ℕ) : ℕ → ℕ → ℕ → ℕ
-  | 0, _, _ => 1 % v
-  | f + 1, b, e => (powMod v f b (e / 256)) ^ 256 * b ^ (e % 256) % v
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-theorem powMod_eq (v : ℕ) : ∀ (f b e : ℕ), e < 256 ^ f → powMod v f b e = b ^ e % v
-  | 0, b, e, h => by
-    have he : e = 0 := by
-      rw [pow_zero] at h
-      omega
-    rw [he, pow_zero]
-    rfl
-  | f + 1, b, e, h => by
-    have hlt : e / 256 < 256 ^ f := by
-      rw [pow_succ] at h
-      omega
-    unfold powMod
-    rw [powMod_eq v f b (e / 256) hlt]
-    conv_rhs => rw [← Nat.div_add_mod e 256, pow_add, pow_mul']
-    rw [Nat.mul_mod, ← Nat.pow_mod, ← Nat.mul_mod]
+theorem prime_q : Nat.Prime 18885983617 :=
+  lc 15 [2, 2, 2, 2, 2, 2, 2, 3, 3, 401, 40883]
 
-/-- A prime dividing a product of prime powers divides one of the bases. -/
-theorem prime_dvd_prod_pow {q : ℕ} (hq : q.Prime) :
-    ∀ f : List (ℕ × ℕ), q ∣ (f.map (fun x => x.1 ^ x.2)).prod → ∃ x ∈ f, q ∣ x.1
-  | [], h => by
-    rw [List.map_nil, List.prod_nil, Nat.dvd_one] at h
-    exact absurd (h ▸ hq) Nat.not_prime_one
-  | x :: t, h => by
-    rw [List.map_cons, List.prod_cons] at h
-    rcases (Nat.Prime.dvd_mul hq).mp h with h1 | h1
-    · exact ⟨x, List.mem_cons_self, hq.dvd_of_dvd_pow h1⟩
-    · obtain ⟨y, hy, hd⟩ := prime_dvd_prod_pow hq t h1
-      exact ⟨y, List.mem_cons_of_mem _ hy, hd⟩
-
-/-- Lucas primality test with the powers computed by `powMod`. -/
-theorem lucas_list (p g fuel : ℕ) (f : List (ℕ × ℕ)) (hp1 : 1 < p)
-    (hfuel : p - 1 < 256 ^ fuel)
-    (hprod : p - 1 = (f.map (fun x => x.1 ^ x.2)).prod)
-    (hpr : ∀ x ∈ f, x.1.Prime)
-    (h1 : powMod p fuel g (p - 1) = 1)
-    (h2 : ∀ x ∈ f, powMod p fuel g ((p - 1) / x.1) ≠ 1) : p.Prime := by
-  have key : ∀ k : ℕ, k ≤ p - 1 → ((g : ZMod p) ^ k = 1 ↔ powMod p fuel g k = 1) := by
-    intro k hk
-    rw [powMod_eq p fuel g k (lt_of_le_of_lt hk hfuel)]
-    constructor
-    · intro h
-      have h' : ((g ^ k : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
-        push_cast
-        exact h
-      have h'' := (ZMod.natCast_eq_natCast_iff' _ _ _).mp h'
-      rwa [Nat.mod_eq_of_lt hp1] at h''
-    · intro h
-      have h' : ((g ^ k : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) :=
-        (ZMod.natCast_eq_natCast_iff' _ _ _).mpr (by rw [Nat.mod_eq_of_lt hp1]; exact h)
-      push_cast at h'
-      exact h'
-  refine lucas_primality p (g : ZMod p) ((key (p - 1) le_rfl).mpr h1) ?_
-  intro q hq hd
-  obtain ⟨x, hx, hqx⟩ := prime_dvd_prod_pow hq f (hprod ▸ hd)
-  have he := (Nat.prime_dvd_prime_iff_eq hq (hpr x hx)).mp hqx
-  rw [he]
-  exact fun h => h2 x hx ((key _ (Nat.div_le_self _ _)).mp h)
-
-/-- All kernel evaluations of this file: the divisibility and the two Lucas certificates. -/
-theorem evals :
-    (2 ^ 401 + 1) % 18885983617 = 0 ∧
-    (18885983617 - 1 = (([(2, 7), (3, 2), (401, 1), (40883, 1)] : List (ℕ × ℕ)).map (fun x => x.1 ^ x.2)).prod ∧
-    powMod 18885983617 5 15 (18885983617 - 1) = 1 ∧
-    (∀ x ∈ ([(2, 7), (3, 2), (401, 1), (40883, 1)] : List (ℕ × ℕ)),
-      powMod 18885983617 5 15 ((18885983617 - 1) / x.1) ≠ 1)) ∧
-    (304612639 - 1 = (([(2, 1), (3, 1), (11, 1), (37, 1), (124739, 1)] : List (ℕ × ℕ)).map (fun x => x.1 ^ x.2)).prod ∧
-    powMod 304612639 4 7 (304612639 - 1) = 1 ∧
-    (∀ x ∈ ([(2, 1), (3, 1), (11, 1), (37, 1), (124739, 1)] : List (ℕ × ℕ)),
-      powMod 304612639 4 7 ((304612639 - 1) / x.1) ≠ 1)) := by
-  decide +kernel
-
-theorem prime_q : Nat.Prime 18885983617 := by
-  refine lucas_list 18885983617 15 5 [(2, 7), (3, 2), (401, 1), (40883, 1)] (by norm_num) (by norm_num)
-    evals.2.1.1 ?_ evals.2.1.2.1 evals.2.1.2.2
-  intro x hx
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl <;> norm_num
-
-theorem prime_r : Nat.Prime 304612639 := by
-  refine lucas_list 304612639 7 4 [(2, 1), (3, 1), (11, 1), (37, 1), (124739, 1)] (by norm_num) (by norm_num)
-    evals.2.2.1 ?_ evals.2.2.2.1 evals.2.2.2.2
-  intro x hx
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num
+theorem prime_r : Nat.Prime 304612639 :=
+  lc 7 [2, 3, 11, 37, 124739]
 
 /-- The class a = 401 mod 802 is impossible for the exponent 13. -/
 theorem kill {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -134,7 +58,7 @@ theorem kill {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
   have hnz : ∀ {c : ℕ}, c ≠ 3 → c ∉ ({3} : Finset ℕ) := fun h h' => h (Finset.mem_singleton.mp h')
   obtain ⟨S1, S2, S3, -, -, -, -, -⟩ := facts hP hK E
   have hd : 2 ^ 401 + 1 ∣ 2 ^ m + 1 := two_pow_add_one_dvd_of_odd_mul (d := 401) h
-  have hq : 18885983617 ∣ 2 ^ 401 + 1 := Nat.dvd_of_mod_eq_zero evals.1
+  have hq : 18885983617 ∣ 2 ^ 401 + 1 := by decide +kernel
   have gq : 18885983617 ∈ P :=
     S2 18885983617 prime_q (by norm_num) (hnz (by norm_num)) (hq.trans hd)
   have gr : 304612639 ∈ P :=

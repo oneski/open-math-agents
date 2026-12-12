@@ -11,88 +11,42 @@ whose successors together contribute at least two factors of 5.
 
 namespace OMA.Erdos1052FourClasses
 
-lemma lucasFactors {p : ℕ} (g : ZMod p) (fs : List (ℕ × ℕ))
-    (hprod : (fs.map (fun f => f.1 ^ f.2)).prod = p - 1)
-    (hfull : g ^ (p - 1) = 1)
-    (hf : ∀ f ∈ fs, Nat.Prime f.1 ∧ g ^ ((p - 1) / f.1) ≠ 1) : p.Prime := by
-  apply lucas_primality p g hfull
-  intro q hq hdiv
-  rw [← hprod] at hdiv
-  obtain ⟨v, hv, hqv⟩ := hq.prime.dvd_prod_iff.mp hdiv
-  obtain ⟨f, hfmem, rfl⟩ := List.mem_map.mp hv
-  obtain ⟨hp, hpow⟩ := hf f hfmem
-  have heq := (Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow hqv)
-  rwa [heq]
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-lemma prime54447460513 : Nat.Prime 54447460513 := by
-  apply lucasFactors 11 [(2, 5), (3, 1), (373, 1), (1520539, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime54447460513 : Nat.Prime 54447460513 :=
+  lc 11 [2, 2, 2, 2, 2, 3, 373, 1520539]
 
-lemma prime878184847 : Nat.Prime 878184847 := by
-  apply lucasFactors 3 [(2, 1), (3, 2), (7, 1), (11, 2), (57601, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime878184847 : Nat.Prime 878184847 :=
+  lc 3 [2, 3, 3, 7, 11, 11, 57601]
 
-lemma prime24403009 : Nat.Prime 24403009 := by
-  apply lucasFactors 39 [(2, 6), (3, 1), (7, 1), (67, 1), (271, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime24403009 : Nat.Prime 24403009 := by norm_num
 
-lemma prime63134083 : Nat.Prime 63134083 := by
-  apply lucasFactors 5 [(2, 1), (3, 2), (11, 1), (419, 1), (761, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime63134083 : Nat.Prime 63134083 :=
+  lc 5 [2, 3, 3, 11, 419, 761]
 
-lemma prime1894022491 : Nat.Prime 1894022491 := by
-  apply lucasFactors 2 [(2, 1), (3, 1), (5, 1), (63134083, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by first | exact prime63134083 | norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime1894022491 : Nat.Prime 1894022491 :=
+  lc 2 [2, 3, 5, 63134083] (by simp [prime63134083] <;> norm_num)
 
-lemma prime731920514270015831393 : Nat.Prime 731920514270015831393 := by
-  apply lucasFactors 3 [(2, 5), (17, 1), (271, 1), (2621263, 1), (1894022491, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by first | exact prime1894022491 | norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime731920514270015831393 : Nat.Prime 731920514270015831393 :=
+  lc 3 [2, 2, 2, 2, 2, 17, 271, 2621263, 1894022491] (by simp [prime1894022491] <;> norm_num)
 
-lemma prime95096321 : Nat.Prime 95096321 := by
-  apply lucasFactors 3 [(2, 9), (5, 1), (11, 2), (307, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime95096321 : Nat.Prime 95096321 :=
+  lc 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 11, 11, 307]
 
-lemma prime2289009015169 : Nat.Prime 2289009015169 := by
-  apply lucasFactors 13 [(2, 7), (3, 1), (307, 1), (1117, 1), (17383, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime2289009015169 : Nat.Prime 2289009015169 :=
+  lc 13 [2, 2, 2, 2, 2, 2, 2, 3, 307, 1117, 17383]
 
-lemma prime91121281 : Nat.Prime 91121281 := by
-  apply lucasFactors 23 [(2, 7), (3, 1), (5, 1), (47459, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime91121281 : Nat.Prime 91121281 :=
+  lc 23 [2, 2, 2, 2, 2, 2, 2, 3, 5, 47459]
 
-lemma prime59741803560483780592286849 : Nat.Prime 59741803560483780592286849 := by
-  apply lucasFactors 3 [(2, 7), (11, 1), (67, 1), (337, 1), (17989, 1), (1146421, 1), (91121281, 1)]
-    (by decide +kernel) (by reduce_mod_char)
-  intro f hf
-  fin_cases hf <;>
-    refine ⟨by first | exact prime91121281 | norm_num, ?_⟩ <;> (reduce_mod_char; decide)
+theorem prime59741803560483780592286849 : Nat.Prime 59741803560483780592286849 :=
+  lc 3 [2, 2, 2, 2, 2, 2, 2, 11, 67, 337, 17989, 1146421, 91121281] (by simp [prime91121281] <;> norm_num)
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts prime_dvd_prime_pow)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd_mul)

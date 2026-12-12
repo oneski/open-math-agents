@@ -90,295 +90,15 @@ theorem e963_five {y0 y1 y2 y3 y4 : ℤ} (h01 : y0 < y1) (h12 : y1 < y2) (h23 : 
 five equations. -/
 theorem e963_from {X : Finset ℤ}
     (hno : ∀ F ⊆ X, F.card = 5 → ¬ ∀ T ⊆ F, ∀ S ⊆ F, Disjoint T S → T.card = S.card →
-      T.sum id = S.sum id → T = S)
-    {y0 y1 y2 y3 y4 : ℤ} (h01 : y0 < y1) (h12 : y1 < y2) (h23 : y2 < y3) (h34 : y3 < y4)
-    (m0 : y0 ∈ X) (m1 : y1 ∈ X) (m2 : y2 ∈ X) (m3 : y3 ∈ X) (m4 : y4 ∈ X) :
-    y1 + y4 = y2 + y3 ∨ y0 + y4 = y2 + y3 ∨ y0 + y4 = y1 + y3 ∨ y0 + y4 = y1 + y2 ∨
-      y0 + y3 = y1 + y2 := by
-  apply e963_five h01 h12 h23 h34
-  apply hno _ _ (e963_card5 h01 h12 h23 h34)
+      T.sum id = S.sum id → T = S) {f : Fin 7 → ℤ} (hm : ∀ i, f i ∈ X) (hf : StrictMono f)
+    (a b c d e : Fin 7) (h : a < b ∧ b < c ∧ c < d ∧ d < e := by decide) :
+    f b + f e = f c + f d ∨ f a + f e = f c + f d ∨ f a + f e = f b + f d ∨ f a + f e = f b + f c ∨
+      f a + f d = f b + f c := by
+  apply e963_five (hf h.1) (hf h.2.1) (hf h.2.2.1) (hf h.2.2.2)
+  apply hno _ _ (e963_card5 (hf h.1) (hf h.2.1) (hf h.2.2.1) (hf h.2.2.2))
   intro t ht
   simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-  rcases ht with rfl | rfl | rfl | rfl | rfl <;> assumption
-
-/-- The case analysis on thirteen of the twenty-one five-element subsets. -/
-theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2 : x2 < x3)
-    (h3 : x3 < x4) (h4 : x4 < x5) (h5 : x5 < x6)
-    (d01234 : x1 + x4 = x2 + x3 ∨ x0 + x4 = x2 + x3 ∨ x0 + x4 = x1 + x3 ∨ x0 + x4 = x1 + x2 ∨ x0 + x3 = x1 + x2)
-    (d01235 : x1 + x5 = x2 + x3 ∨ x0 + x5 = x2 + x3 ∨ x0 + x5 = x1 + x3 ∨ x0 + x5 = x1 + x2 ∨ x0 + x3 = x1 + x2)
-    (d01236 : x1 + x6 = x2 + x3 ∨ x0 + x6 = x2 + x3 ∨ x0 + x6 = x1 + x3 ∨ x0 + x6 = x1 + x2 ∨ x0 + x3 = x1 + x2)
-    (d01245 : x1 + x5 = x2 + x4 ∨ x0 + x5 = x2 + x4 ∨ x0 + x5 = x1 + x4 ∨ x0 + x5 = x1 + x2 ∨ x0 + x4 = x1 + x2)
-    (d01246 : x1 + x6 = x2 + x4 ∨ x0 + x6 = x2 + x4 ∨ x0 + x6 = x1 + x4 ∨ x0 + x6 = x1 + x2 ∨ x0 + x4 = x1 + x2)
-    (d01256 : x1 + x6 = x2 + x5 ∨ x0 + x6 = x2 + x5 ∨ x0 + x6 = x1 + x5 ∨ x0 + x6 = x1 + x2 ∨ x0 + x5 = x1 + x2)
-    (d01345 : x1 + x5 = x3 + x4 ∨ x0 + x5 = x3 + x4 ∨ x0 + x5 = x1 + x4 ∨ x0 + x5 = x1 + x3 ∨ x0 + x4 = x1 + x3)
-    (d01346 : x1 + x6 = x3 + x4 ∨ x0 + x6 = x3 + x4 ∨ x0 + x6 = x1 + x4 ∨ x0 + x6 = x1 + x3 ∨ x0 + x4 = x1 + x3)
-    (d01356 : x1 + x6 = x3 + x5 ∨ x0 + x6 = x3 + x5 ∨ x0 + x6 = x1 + x5 ∨ x0 + x6 = x1 + x3 ∨ x0 + x5 = x1 + x3)
-    (d02345 : x2 + x5 = x3 + x4 ∨ x0 + x5 = x3 + x4 ∨ x0 + x5 = x2 + x4 ∨ x0 + x5 = x2 + x3 ∨ x0 + x4 = x2 + x3)
-    (d02456 : x2 + x6 = x4 + x5 ∨ x0 + x6 = x4 + x5 ∨ x0 + x6 = x2 + x5 ∨ x0 + x6 = x2 + x4 ∨ x0 + x5 = x2 + x4)
-    (d03456 : x3 + x6 = x4 + x5 ∨ x0 + x6 = x4 + x5 ∨ x0 + x6 = x3 + x5 ∨ x0 + x6 = x3 + x4 ∨ x0 + x5 = x3 + x4)
-    (d12356 : x2 + x6 = x3 + x5 ∨ x1 + x6 = x3 + x5 ∨ x1 + x6 = x2 + x5 ∨ x1 + x6 = x2 + x3 ∨ x1 + x5 = x2 + x3) :
-    x0 + x6 = x3 + x3 ∧ x1 + x5 = x3 + x3 ∧ x2 + x4 = x3 + x3 ∧ x0 + x3 = x1 + x2 := by
-  rcases d01234 with e0 | e0 | e0 | e0 | e0
-  · rcases d12356 with e1 | e1 | e1 | e1 | e1
-    · rcases d01356 with e2 | e2 | e2 | e2 | e2
-      · omega
-      · omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3
-        · rcases d01245 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · omega
-          · rcases d01346 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-        · rcases d03456 with e4 | e4 | e4 | e4 | e4
-          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-          · omega
-          · omega
-          · omega
-          · omega
-        · omega
-        · omega
-        · omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3
-        · rcases d01345 with e4 | e4 | e4 | e4 | e4 <;> omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · rcases d02345 with e3 | e3 | e3 | e3 | e3
-        · rcases d01236 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-          · omega
-        · omega
-        · omega
-        · omega
-        · omega
-    · rcases d03456 with e2 | e2 | e2 | e2 | e2
-      · omega
-      · omega
-      · omega
-      · rcases d01236 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · omega
-        · omega
-        · omega
-        · rcases d01246 with e4 | e4 | e4 | e4 | e4 <;> omega
-      · rcases d01235 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · omega
-        · omega
-        · omega
-        · rcases d01245 with e4 | e4 | e4 | e4 | e4 <;> omega
-    · rcases d02456 with e2 | e2 | e2 | e2 | e2
-      · omega
-      · omega
-      · omega
-      · rcases d01236 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · omega
-        · omega
-        · omega
-        · rcases d01356 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · omega
-          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-          · omega
-          · omega
-      · rcases d01235 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · omega
-        · omega
-        · omega
-        · rcases d01246 with e4 | e4 | e4 | e4 | e4 <;> omega
-    · omega
-    · omega
-  · rcases d01235 with e1 | e1 | e1 | e1 | e1
-    · omega
-    · omega
-    · omega
-    · omega
-    · rcases d01245 with e2 | e2 | e2 | e2 | e2
-      · rcases d01345 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · omega
-        · rcases d01246 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · rcases d03456 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-          · omega
-        · omega
-        · omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3 <;> omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3
-        · rcases d01256 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · omega
-          · rcases d01346 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-        · rcases d01356 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · omega
-          · rcases d03456 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-        · omega
-        · omega
-        · omega
-      · omega
-      · omega
-  · rcases d01235 with e1 | e1 | e1 | e1 | e1
-    · rcases d01245 with e2 | e2 | e2 | e2 | e2
-      · omega
-      · omega
-      · rcases d02345 with e3 | e3 | e3 | e3 | e3
-        · rcases d01246 with e4 | e4 | e4 | e4 | e4
-          · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-          · omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · omega
-      · omega
-    · rcases d01236 with e2 | e2 | e2 | e2 | e2
-      · omega
-      · omega
-      · omega
-      · omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-        · rcases d01256 with e4 | e4 | e4 | e4 | e4
-          · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-          · omega
-          · omega
-        · omega
-        · omega
-    · omega
-    · omega
-    · rcases d01245 with e2 | e2 | e2 | e2 | e2
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-        · rcases d01256 with e4 | e4 | e4 | e4 | e4
-          · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-          · omega
-          · omega
-        · omega
-        · omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3 <;> omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3
-        · rcases d01256 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · omega
-          · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · omega
-          · omega
-        · rcases d01356 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · omega
-          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-          · omega
-          · omega
-        · omega
-        · omega
-        · omega
-      · omega
-      · omega
-  · rcases d01235 with e1 | e1 | e1 | e1 | e1
-    · rcases d02345 with e2 | e2 | e2 | e2 | e2
-      · rcases d01236 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · rcases d03456 with e4 | e4 | e4 | e4 | e4 <;> omega
-        · omega
-        · omega
-        · omega
-      · omega
-      · omega
-      · omega
-      · omega
-    · rcases d01236 with e2 | e2 | e2 | e2 | e2 <;> omega
-    · rcases d01236 with e2 | e2 | e2 | e2 | e2
-      · rcases d01256 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · omega
-        · rcases d01346 with e4 | e4 | e4 | e4 | e4 <;> omega
-        · omega
-        · omega
-      · rcases d02456 with e3 | e3 | e3 | e3 | e3
-        · rcases d03456 with e4 | e4 | e4 | e4 | e4 <;> omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · omega
-      · omega
-      · omega
-    · omega
-    · omega
-  · rcases d01245 with e1 | e1 | e1 | e1 | e1
-    · rcases d01246 with e2 | e2 | e2 | e2 | e2
-      · omega
-      · rcases d03456 with e3 | e3 | e3 | e3 | e3
-        · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-        · omega
-        · omega
-        · omega
-        · omega
-      · rcases d01256 with e3 | e3 | e3 | e3 | e3
-        · rcases d01356 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · omega
-          · omega
-          · omega
-          · rcases d02345 with e5 | e5 | e5 | e5 | e5 <;> omega
-        · omega
-        · omega
-        · omega
-        · omega
-      · omega
-      · omega
-    · rcases d01246 with e2 | e2 | e2 | e2 | e2 <;> omega
-    · rcases d01246 with e2 | e2 | e2 | e2 | e2
-      · rcases d01256 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · omega
-        · rcases d01346 with e4 | e4 | e4 | e4 | e4
-          · omega
-          · omega
-          · omega
-          · omega
-          · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
-        · omega
-        · omega
-      · rcases d01356 with e3 | e3 | e3 | e3 | e3
-        · omega
-        · omega
-        · rcases d03456 with e4 | e4 | e4 | e4 | e4
-          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-          · omega
-          · omega
-          · omega
-          · omega
-        · omega
-        · omega
-      · omega
-      · omega
-      · omega
-    · omega
-    · omega
+  rcases ht with rfl | rfl | rfl | rfl | rfl <;> apply hm
 
 end OMA.Helpers
 
@@ -397,35 +117,281 @@ theorem OMA.solution : OMA.R_Erdos963_erdos_963_parts_ii_R1.H3 := by
   have o34 := hlt 3 4 (by decide)
   have o45 := hlt 4 5 (by decide)
   have o56 := hlt 5 6 (by decide)
-  have d01234 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 2 (by decide)) (hlt 2 3 (by decide)) (hlt 3 4 (by decide))
-    (hm 0) (hm 1) (hm 2) (hm 3) (hm 4)
-  have d01235 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 2 (by decide)) (hlt 2 3 (by decide)) (hlt 3 5 (by decide))
-    (hm 0) (hm 1) (hm 2) (hm 3) (hm 5)
-  have d01236 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 2 (by decide)) (hlt 2 3 (by decide)) (hlt 3 6 (by decide))
-    (hm 0) (hm 1) (hm 2) (hm 3) (hm 6)
-  have d01245 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 2 (by decide)) (hlt 2 4 (by decide)) (hlt 4 5 (by decide))
-    (hm 0) (hm 1) (hm 2) (hm 4) (hm 5)
-  have d01246 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 2 (by decide)) (hlt 2 4 (by decide)) (hlt 4 6 (by decide))
-    (hm 0) (hm 1) (hm 2) (hm 4) (hm 6)
-  have d01256 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 2 (by decide)) (hlt 2 5 (by decide)) (hlt 5 6 (by decide))
-    (hm 0) (hm 1) (hm 2) (hm 5) (hm 6)
-  have d01345 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 3 (by decide)) (hlt 3 4 (by decide)) (hlt 4 5 (by decide))
-    (hm 0) (hm 1) (hm 3) (hm 4) (hm 5)
-  have d01346 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 3 (by decide)) (hlt 3 4 (by decide)) (hlt 4 6 (by decide))
-    (hm 0) (hm 1) (hm 3) (hm 4) (hm 6)
-  have d01356 := e963_from hno' (hlt 0 1 (by decide)) (hlt 1 3 (by decide)) (hlt 3 5 (by decide)) (hlt 5 6 (by decide))
-    (hm 0) (hm 1) (hm 3) (hm 5) (hm 6)
-  have d02345 := e963_from hno' (hlt 0 2 (by decide)) (hlt 2 3 (by decide)) (hlt 3 4 (by decide)) (hlt 4 5 (by decide))
-    (hm 0) (hm 2) (hm 3) (hm 4) (hm 5)
-  have d02456 := e963_from hno' (hlt 0 2 (by decide)) (hlt 2 4 (by decide)) (hlt 4 5 (by decide)) (hlt 5 6 (by decide))
-    (hm 0) (hm 2) (hm 4) (hm 5) (hm 6)
-  have d03456 := e963_from hno' (hlt 0 3 (by decide)) (hlt 3 4 (by decide)) (hlt 4 5 (by decide)) (hlt 5 6 (by decide))
-    (hm 0) (hm 3) (hm 4) (hm 5) (hm 6)
-  have d12356 := e963_from hno' (hlt 1 2 (by decide)) (hlt 2 3 (by decide)) (hlt 3 5 (by decide)) (hlt 5 6 (by decide))
-    (hm 1) (hm 2) (hm 3) (hm 5) (hm 6)
-  obtain ⟨e1, e2, e3, e4⟩ := e963_core (f 0) (f 1) (f 2) (f 3) (f 4) (f 5) (f 6)
-    o01 o12 o23 o34 o45 o56
-    d01234 d01235 d01236 d01245 d01246 d01256 d01345 d01346 d01356 d02345 d02456 d03456 d12356
+  have d01234 := e963_from hno' hm f.strictMono 0 1 2 3 4
+  have d01235 := e963_from hno' hm f.strictMono 0 1 2 3 5
+  have d01236 := e963_from hno' hm f.strictMono 0 1 2 3 6
+  have d01245 := e963_from hno' hm f.strictMono 0 1 2 4 5
+  have d01246 := e963_from hno' hm f.strictMono 0 1 2 4 6
+  have d01256 := e963_from hno' hm f.strictMono 0 1 2 5 6
+  have d01345 := e963_from hno' hm f.strictMono 0 1 3 4 5
+  have d01346 := e963_from hno' hm f.strictMono 0 1 3 4 6
+  have d01356 := e963_from hno' hm f.strictMono 0 1 3 5 6
+  have d02345 := e963_from hno' hm f.strictMono 0 2 3 4 5
+  have d02456 := e963_from hno' hm f.strictMono 0 2 4 5 6
+  have d03456 := e963_from hno' hm f.strictMono 0 3 4 5 6
+  have d12356 := e963_from hno' hm f.strictMono 1 2 3 5 6
+  obtain ⟨e1, e2, e3, e4⟩ : f 0 + f 6 = f 3 + f 3 ∧ f 1 + f 5 = f 3 + f 3 ∧ f 2 + f 4 = f 3 + f 3 ∧ f 0 + f 3 = f 1 + f 2 := by
+    rcases d01234 with e0 | e0 | e0 | e0 | e0
+    · rcases d12356 with e1 | e1 | e1 | e1 | e1
+      · rcases d01356 with e2 | e2 | e2 | e2 | e2
+        · omega
+        · omega
+        · rcases d01246 with e3 | e3 | e3 | e3 | e3
+          · rcases d01245 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · omega
+            · rcases d01346 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+          · rcases d03456 with e4 | e4 | e4 | e4 | e4
+            · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+            · omega
+            · omega
+            · omega
+            · omega
+          · omega
+          · omega
+          · omega
+        · rcases d01246 with e3 | e3 | e3 | e3 | e3
+          · rcases d01345 with e4 | e4 | e4 | e4 | e4 <;> omega
+          · omega
+          · omega
+          · omega
+          · omega
+        · rcases d02345 with e3 | e3 | e3 | e3 | e3
+          · rcases d01236 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+            · omega
+          · omega
+          · omega
+          · omega
+          · omega
+      · rcases d03456 with e2 | e2 | e2 | e2 | e2
+        · omega
+        · omega
+        · omega
+        · rcases d01236 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · omega
+          · omega
+          · omega
+          · rcases d01246 with e4 | e4 | e4 | e4 | e4 <;> omega
+        · rcases d01235 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · omega
+          · omega
+          · omega
+          · rcases d01245 with e4 | e4 | e4 | e4 | e4 <;> omega
+      · rcases d02456 with e2 | e2 | e2 | e2 | e2
+        · omega
+        · omega
+        · omega
+        · rcases d01236 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · omega
+          · omega
+          · omega
+          · rcases d01356 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · omega
+            · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+            · omega
+            · omega
+        · rcases d01235 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · omega
+          · omega
+          · omega
+          · rcases d01246 with e4 | e4 | e4 | e4 | e4 <;> omega
+      · omega
+      · omega
+    · rcases d01235 with e1 | e1 | e1 | e1 | e1
+      · omega
+      · omega
+      · omega
+      · omega
+      · rcases d01245 with e2 | e2 | e2 | e2 | e2
+        · rcases d01345 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · omega
+          · rcases d01246 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · rcases d03456 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+            · omega
+          · omega
+          · omega
+        · rcases d01246 with e3 | e3 | e3 | e3 | e3 <;> omega
+        · rcases d01246 with e3 | e3 | e3 | e3 | e3
+          · rcases d01256 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · omega
+            · rcases d01346 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+          · rcases d01356 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · omega
+            · rcases d03456 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+          · omega
+          · omega
+          · omega
+        · omega
+        · omega
+    · rcases d01235 with e1 | e1 | e1 | e1 | e1
+      · rcases d01245 with e2 | e2 | e2 | e2 | e2
+        · omega
+        · omega
+        · rcases d02345 with e3 | e3 | e3 | e3 | e3
+          · rcases d01246 with e4 | e4 | e4 | e4 | e4
+            · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+            · omega
+          · omega
+          · omega
+          · omega
+          · omega
+        · omega
+        · omega
+      · rcases d01236 with e2 | e2 | e2 | e2 | e2
+        · omega
+        · omega
+        · omega
+        · omega
+        · rcases d01246 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+          · rcases d01256 with e4 | e4 | e4 | e4 | e4
+            · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+            · omega
+            · omega
+          · omega
+          · omega
+      · omega
+      · omega
+      · rcases d01245 with e2 | e2 | e2 | e2 | e2
+        · rcases d01246 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+          · rcases d01256 with e4 | e4 | e4 | e4 | e4
+            · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+            · omega
+            · omega
+          · omega
+          · omega
+        · rcases d01246 with e3 | e3 | e3 | e3 | e3 <;> omega
+        · rcases d01246 with e3 | e3 | e3 | e3 | e3
+          · rcases d01256 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · omega
+            · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
+            · omega
+            · omega
+          · rcases d01356 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · omega
+            · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+            · omega
+            · omega
+          · omega
+          · omega
+          · omega
+        · omega
+        · omega
+    · rcases d01235 with e1 | e1 | e1 | e1 | e1
+      · rcases d02345 with e2 | e2 | e2 | e2 | e2
+        · rcases d01236 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · rcases d03456 with e4 | e4 | e4 | e4 | e4 <;> omega
+          · omega
+          · omega
+          · omega
+        · omega
+        · omega
+        · omega
+        · omega
+      · rcases d01236 with e2 | e2 | e2 | e2 | e2 <;> omega
+      · rcases d01236 with e2 | e2 | e2 | e2 | e2
+        · rcases d01256 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · omega
+          · rcases d01346 with e4 | e4 | e4 | e4 | e4 <;> omega
+          · omega
+          · omega
+        · rcases d02456 with e3 | e3 | e3 | e3 | e3
+          · rcases d03456 with e4 | e4 | e4 | e4 | e4 <;> omega
+          · omega
+          · omega
+          · omega
+          · omega
+        · omega
+        · omega
+        · omega
+      · omega
+      · omega
+    · rcases d01245 with e1 | e1 | e1 | e1 | e1
+      · rcases d01246 with e2 | e2 | e2 | e2 | e2
+        · omega
+        · rcases d03456 with e3 | e3 | e3 | e3 | e3
+          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+          · omega
+          · omega
+          · omega
+          · omega
+        · rcases d01256 with e3 | e3 | e3 | e3 | e3
+          · rcases d01356 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · omega
+            · omega
+            · omega
+            · rcases d02345 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · omega
+          · omega
+          · omega
+          · omega
+        · omega
+        · omega
+      · rcases d01246 with e2 | e2 | e2 | e2 | e2 <;> omega
+      · rcases d01246 with e2 | e2 | e2 | e2 | e2
+        · rcases d01256 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · omega
+          · rcases d01346 with e4 | e4 | e4 | e4 | e4
+            · omega
+            · omega
+            · omega
+            · omega
+            · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · omega
+          · omega
+        · rcases d01356 with e3 | e3 | e3 | e3 | e3
+          · omega
+          · omega
+          · rcases d03456 with e4 | e4 | e4 | e4 | e4
+            · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+            · omega
+            · omega
+            · omega
+            · omega
+          · omega
+          · omega
+        · omega
+        · omega
+        · omega
+      · omega
+      · omega
   have hsub : ({f 0, f 1, f 2, f 3, f 4, f 5, f 6} : Finset ℤ) ⊆ X := by
     intro t ht
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht

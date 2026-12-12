@@ -13,39 +13,16 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem prime_131101681409 : Nat.Prime 131101681409 := by
-  refine lucas_primality 131101681409 (3 : ZMod 131101681409) ?_ (fun q hq hd => ?_)
-  · rw [show 131101681409 - 1 = 131101681408 from by norm_num]
-    reduce_mod_char
-  · have e : 131101681409 - 1 = [2 ^ 8, 127 ^ 1, 4032409 ^ 1].prod := by norm_num
-    rw [e] at hd
-    obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-    rcases hx with rfl | rfl | rfl
-    · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
-      subst h1
-      rw [show (131101681409 - 1) / 2 = 65550840704 from by norm_num]
-      have h2 : (3 : ZMod 131101681409) ^ 65550840704 = ((131101681408 : ℕ) : ZMod 131101681409) := by
-        push_cast
-        reduce_mod_char
-      rw [h2]
-      exact zmod_ne_one (by norm_num)
-    · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
-      subst h1
-      rw [show (131101681409 - 1) / 127 = 1032296704 from by norm_num]
-      have h2 : (3 : ZMod 131101681409) ^ 1032296704 = ((26867175662 : ℕ) : ZMod 131101681409) := by
-        push_cast
-        reduce_mod_char
-      rw [h2]
-      exact zmod_ne_one (by norm_num)
-    · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
-      subst h1
-      rw [show (131101681409 - 1) / 4032409 = 32512 from by norm_num]
-      have h2 : (3 : ZMod 131101681409) ^ 32512 = ((17739623400 : ℕ) : ZMod 131101681409) := by
-        push_cast
-        reduce_mod_char
-      rw [h2]
-      exact zmod_ne_one (by norm_num)
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
+
+theorem prime_131101681409 : Nat.Prime 131101681409 :=
+  lc 3 [2, 2, 2, 2, 2, 2, 2, 2, 127, 4032409]
 
 /-- `a` is not an odd multiple of `1016` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d1016 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)

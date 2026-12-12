@@ -10,35 +10,16 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1
   (two_pow_add_one_dvd_of_odd_mul)
 
 /-- Lucas certificate with the factorization of the candidate minus one. -/
-private theorem supplier_prime : Nat.Prime 14254355329 := by
-  refine lucas_primality _ (13 : ZMod 14254355329) ?_ (fun q hq hdiv => ?_)
-  · change (13 : ZMod 14254355329) ^ 14254355328 = 1
-    reduce_mod_char
-  · have fac : 14254355329-1 = [2^7, 3^1, 71^1, 522827^1].prod := by decide
-    rw [fac] at hdiv
-    obtain ⟨x, hx, hd⟩ := (Prime.dvd_prod_iff hq.prime).mp hdiv
-    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-    rcases hx with rfl | rfl | rfl | rfl
-    · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hd)
-      subst q
-      change (13 : ZMod 14254355329) ^ 7127177664 ≠ 1
-      rw [show (13 : ZMod 14254355329) ^ 7127177664 = 14254355328 by reduce_mod_char]
-      decide
-    · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hd)
-      subst q
-      change (13 : ZMod 14254355329) ^ 4751451776 ≠ 1
-      rw [show (13 : ZMod 14254355329) ^ 4751451776 = 6219795169 by reduce_mod_char]
-      decide
-    · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hd)
-      subst q
-      change (13 : ZMod 14254355329) ^ 200765568 ≠ 1
-      rw [show (13 : ZMod 14254355329) ^ 200765568 = 12313507476 by reduce_mod_char]
-      decide
-    · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hd)
-      subst q
-      change (13 : ZMod 14254355329) ^ 27264 ≠ 1
-      rw [show (13 : ZMod 14254355329) ^ 27264 = 835828774 by reduce_mod_char]
-      decide
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
+
+private theorem supplier_prime : Nat.Prime 14254355329 :=
+  lc 13 [2, 2, 2, 2, 2, 2, 2, 3, 71, 522827]
 
 /-- The two forced prime factors have the same odd successor divisor. -/
 private theorem overlappingSuppliers {a : ℕ} {P : Finset ℕ}

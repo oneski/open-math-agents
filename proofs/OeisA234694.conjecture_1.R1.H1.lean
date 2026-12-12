@@ -1,7 +1,6 @@
 import OMAReductions.R_OeisA234694_conjecture_1_R1
 
 -- Step OeisA234694.conjecture_1.R1.H1: hypothesis H1 of reduction OeisA234694.conjecture_1.R1
--- Credit: @dogaozden
 
 theorem OMA.A234694c1.sP (k k' v : ℕ) (e : k' = k + 1) (h : k'.Prime) (hv : Nat.primeCounting k = v) :
     Nat.primeCounting k' = v + 1 := by
@@ -65,58 +64,69 @@ theorem OMA.A234694c1.nthP (q i : ℕ) (hq : q.Prime) (h : Nat.primeCounting (q 
   rw [← h, Nat.primeCounting_sub_one]
   exact Nat.nth_count hq
 
+theorem OMA.A234694c1.w (n k q r : ℕ) (a : 0 < k ∧ k < n ∧ q < 2025 ∧ r < 2025 := by norm_num)
+    (hq : q.Prime := by norm_num) (hr : r.Prime := by norm_num) (c : (k + q).Prime := by norm_num)
+    (d : (r - (k + q) + 1).Prime := by norm_num) (h1 : OMA.A234694c1.pcB (q - 1) = n - k - 1 := by decide +kernel)
+    (h2 : OMA.A234694c1.pcB (r - 1) = k + q - 1 := by decide +kernel) : 0 < OeisA234694.a n := by
+  have e0 := OMA.A234694c1.nthP q _ hq (OMA.A234694c1.pc _ _ h1 (by omega))
+  have e1 := OMA.A234694c1.nthP r _ hr (OMA.A234694c1.pc _ _ h2 (by omega))
+  unfold OeisA234694.a
+  apply Finset.sum_pos' (fun _ _ => Nat.zero_le _)
+  refine ⟨k, Finset.mem_Ico.2 ⟨a.1, a.2.1⟩, ?_⟩
+  simp only [e0, e1, c, d, and_self, if_true, Nat.lt_irrefl, zero_lt_one]
+
 set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_OeisA234694_conjecture_1_R1.H1 := by
   intro n hy0 hN
   interval_cases n
-  · have e0 := OMA.A234694c1.nthP 13 5 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 59 16 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨4, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 11 4 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 59 16 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨6, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 29 9 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 127 30 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 17 6 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 83 22 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨6, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 7 3 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 59 16 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨10, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 41 12 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 191 42 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 37 11 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 179 40 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨4, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 23 8 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 127 30 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨8, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 37 11 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 191 42 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨6, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 59 16 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 283 60 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 19 7 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 127 30 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨12, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 31 10 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 179 40 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨10, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 29 9 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 179 40 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨12, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 67 18 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 353 70 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨4, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 53 15 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 283 60 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨8, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 11 4 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 127 30 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨20, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 79 21 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 431 82 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨4, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 23 8 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 179 40 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨18, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 101 25 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 563 102 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 83 22 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 461 88 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨6, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 107 27 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 599 108 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 97 24 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 563 102 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨6, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 79 21 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 461 88 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨10, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 103 26 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 599 108 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨6, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 101 25 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 599 108 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨8, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 137 32 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 797 138 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 37 11 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 283 60 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨24, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 149 34 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 877 150 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 89 23 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 563 102 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨14, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 47 14 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 353 70 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨24, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 131 31 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 797 138 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨8, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 67 18 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 461 88 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨22, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 43 13 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 353 70 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨28, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 179 40 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1087 180 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 89 23 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 599 108 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨20, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 167 38 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1031 172 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨6, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 139 33 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 877 150 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨12, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 197 44 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1217 198 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 173 39 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1087 180 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨8, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 83 22 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 599 108 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨26, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 193 43 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1217 198 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨6, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 191 42 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1217 198 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨8, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 131 31 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 877 150 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨20, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 167 38 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1087 180 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨14, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 239 51 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1523 240 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 127 30 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 877 150 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨24, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 163 37 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1087 180 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨18, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 73 20 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 599 108 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨36, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 199 45 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1297 210 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨12, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 269 56 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1741 270 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨2, by simp, by norm_num [e0,e1]⟩
-  · have e0 := OMA.A234694c1.nthP 181 41 (by norm_num) (OMA.A234694c1.pc _ _); have e1 := OMA.A234694c1.nthP 1217 198 (by norm_num) (OMA.A234694c1.pc _ _); unfold OeisA234694.a; apply Finset.sum_pos' (fun _ _ => Nat.zero_le _); exact ⟨18, by simp, by norm_num [e0,e1]⟩
+  · exact OMA.A234694c1.w _ 4 13 59
+  · exact OMA.A234694c1.w _ 6 11 59
+  · exact OMA.A234694c1.w _ 2 29 127
+  · exact OMA.A234694c1.w _ 6 17 83
+  · exact OMA.A234694c1.w _ 10 7 59
+  · exact OMA.A234694c1.w _ 2 41 191
+  · exact OMA.A234694c1.w _ 4 37 179
+  · exact OMA.A234694c1.w _ 8 23 127
+  · exact OMA.A234694c1.w _ 6 37 191
+  · exact OMA.A234694c1.w _ 2 59 283
+  · exact OMA.A234694c1.w _ 12 19 127
+  · exact OMA.A234694c1.w _ 10 31 179
+  · exact OMA.A234694c1.w _ 12 29 179
+  · exact OMA.A234694c1.w _ 4 67 353
+  · exact OMA.A234694c1.w _ 8 53 283
+  · exact OMA.A234694c1.w _ 20 11 127
+  · exact OMA.A234694c1.w _ 4 79 431
+  · exact OMA.A234694c1.w _ 18 23 179
+  · exact OMA.A234694c1.w _ 2 101 563
+  · exact OMA.A234694c1.w _ 6 83 461
+  · exact OMA.A234694c1.w _ 2 107 599
+  · exact OMA.A234694c1.w _ 6 97 563
+  · exact OMA.A234694c1.w _ 10 79 461
+  · exact OMA.A234694c1.w _ 6 103 599
+  · exact OMA.A234694c1.w _ 8 101 599
+  · exact OMA.A234694c1.w _ 2 137 797
+  · exact OMA.A234694c1.w _ 24 37 283
+  · exact OMA.A234694c1.w _ 2 149 877
+  · exact OMA.A234694c1.w _ 14 89 563
+  · exact OMA.A234694c1.w _ 24 47 353
+  · exact OMA.A234694c1.w _ 8 131 797
+  · exact OMA.A234694c1.w _ 22 67 461
+  · exact OMA.A234694c1.w _ 28 43 353
+  · exact OMA.A234694c1.w _ 2 179 1087
+  · exact OMA.A234694c1.w _ 20 89 599
+  · exact OMA.A234694c1.w _ 6 167 1031
+  · exact OMA.A234694c1.w _ 12 139 877
+  · exact OMA.A234694c1.w _ 2 197 1217
+  · exact OMA.A234694c1.w _ 8 173 1087
+  · exact OMA.A234694c1.w _ 26 83 599
+  · exact OMA.A234694c1.w _ 6 193 1217
+  · exact OMA.A234694c1.w _ 8 191 1217
+  · exact OMA.A234694c1.w _ 20 131 877
+  · exact OMA.A234694c1.w _ 14 167 1087
+  · exact OMA.A234694c1.w _ 2 239 1523
+  · exact OMA.A234694c1.w _ 24 127 877
+  · exact OMA.A234694c1.w _ 18 163 1087
+  · exact OMA.A234694c1.w _ 36 73 599
+  · exact OMA.A234694c1.w _ 12 199 1297
+  · exact OMA.A234694c1.w _ 2 269 1741
+  · exact OMA.A234694c1.w _ 18 181 1217

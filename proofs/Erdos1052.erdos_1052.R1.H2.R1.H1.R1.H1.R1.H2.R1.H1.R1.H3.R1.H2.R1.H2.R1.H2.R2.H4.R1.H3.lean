@@ -13,38 +13,16 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-private lemma pow_ne_one_of_dvd_pow {P : ℕ} (a : ZMod P) {q z k E R : ℕ} (hq : q.Prime)
-    (hz : z.Prime) (hqx : q ∣ z ^ k) (hE : (P - 1) / z = E) (hR : a ^ E = ((R : ℕ) : ZMod P))
-    (hne : ((R : ℕ) : ZMod P) ≠ 1) : a ^ ((P - 1) / q) ≠ 1 := by
-  have h1 := (Nat.prime_dvd_prime_iff_eq hq hz).mp (hq.dvd_of_dvd_pow hqx)
-  subst h1
-  rw [hE, hR]
-  exact hne
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-theorem prime_457024161409 : Nat.Prime 457024161409 := by
-  refine lucas_primality 457024161409 (11 : ZMod 457024161409) ?_ (fun q hq hd => ?_)
-  · rw [show 457024161409 - 1 = 457024161408 from by norm_num]
-    reduce_mod_char
-  · have e : 457024161409 - 1 = [2 ^ 7, 3 ^ 1, 19 ^ 1, 137 ^ 1, 457229 ^ 1].prod := by norm_num
-    rw [e] at hd
-    obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl
-    · exact pow_ne_one_of_dvd_pow 11 (z := 2) (k := 7) hq (by norm_num) hqx
-        (E := 228512080704) (R := 457024161408) (by norm_num) (by push_cast; reduce_mod_char)
-        (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 3) (k := 1) hq (by norm_num) hqx
-        (E := 152341387136) (R := 380228427715) (by norm_num) (by push_cast; reduce_mod_char)
-        (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 19) (k := 1) hq (by norm_num) hqx
-        (E := 24053903232) (R := 9403826237) (by norm_num) (by push_cast; reduce_mod_char)
-        (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 137) (k := 1) hq (by norm_num) hqx
-        (E := 3335942784) (R := 90391415234) (by norm_num) (by push_cast; reduce_mod_char)
-        (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 457229) (k := 1) hq (by norm_num) hqx
-        (E := 999552) (R := 383738765660) (by norm_num) (by push_cast; reduce_mod_char)
-        (zmod_ne_one (by norm_num))
+theorem prime_457024161409 : Nat.Prime 457024161409 :=
+  lc 11 [2, 2, 2, 2, 2, 2, 2, 3, 19, 137, 457229]
 
 /-- `a` is not an odd multiple of `1096` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d1096 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)

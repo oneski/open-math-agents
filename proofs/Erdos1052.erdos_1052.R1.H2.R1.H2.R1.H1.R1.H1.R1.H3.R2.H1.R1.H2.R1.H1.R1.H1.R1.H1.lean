@@ -7,250 +7,48 @@ all seed primes below 46337 and the exceptional seed 137089. The factors for mul
 and 157 can be found in FactorDB. The order test and the observation about a simple prime congruent
 to 2 modulo 3 use the method from the sibling reduction attributed to Pixelstorm44. -/
 namespace Seed72Pratt
-def powModAux : Nat → Nat → Nat → Nat → Nat → Nat
-  | 0, _, _, _, acc => acc
-  | f+1, b, e, m, acc =>
-    cond (Nat.beq e 0) acc
-      (powModAux f (b * b % m) (e / 2) m (cond (Nat.beq (e % 2) 1) (acc * b % m) acc))
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-def powMod (b e m : Nat) : Nat := powModAux (e + 1) (b % m) e m (1 % m)
+theorem pr_14081 : Nat.Prime 14081 := by norm_num
 
-theorem powModAux_eq {m : ℕ} (hm : 0 < m) :
-    ∀ f b e acc, e < f → acc < m → powModAux f b e m acc = acc * b ^ e % m := by
-  intro f
-  induction f with
-  | zero => intro b e acc he _; omega
-  | succ f ih =>
-    intro b e acc he hacc
-    rw [powModAux]
-    rcases Nat.eq_zero_or_pos e with h0 | hpos
-    · subst h0; simp [Nat.mod_eq_of_lt hacc]
-    · have hb : Nat.beq e 0 = false := by
-        cases h : Nat.beq e 0
-        · rfl
-        · exact absurd (Nat.eq_of_beq_eq_true h) (by omega)
-      rw [hb, cond_false]
-      have hacc' : cond (Nat.beq (e % 2) 1) (acc * b % m) acc < m := by
-        cases Nat.beq (e % 2) 1 <;> simp [Nat.mod_lt _ hm, hacc]
-      rw [ih _ _ _ (by omega) hacc']
-      have hsplit : b ^ e = b ^ (e % 2) * (b * b) ^ (e / 2) := by
-        rw [← pow_two, ← pow_mul, ← pow_add]; congr 1; omega
-      have h1 : (b * b % m) ^ (e / 2) ≡ (b * b) ^ (e / 2) [MOD m] :=
-        Nat.ModEq.pow _ (Nat.mod_modEq _ _)
-      have h2 : cond (Nat.beq (e % 2) 1) (acc * b % m) acc ≡ acc * b ^ (e % 2) [MOD m] := by
-        rcases Nat.mod_two_eq_zero_or_one e with h | h
-        · rw [h]
-          simp only [show Nat.beq 0 1 = false from rfl, cond_false, pow_zero, mul_one]
-          exact Nat.ModEq.refl _
-        · rw [h]
-          simp only [show Nat.beq 1 1 = true from rfl, cond_true, pow_one]
-          exact Nat.mod_modEq _ _
-      have key := Nat.ModEq.mul h2 h1
-      rw [mul_assoc, ← hsplit] at key
-      exact key
+theorem pr_40193 : Nat.Prime 40193 := by norm_num
 
-theorem powMod_eq {b e m : ℕ} (hm : 1 < m) : powMod b e m = b ^ e % m := by
-  rw [powMod, powModAux_eq (by omega) _ _ _ _ (by omega) (Nat.mod_lt _ (by omega)),
-    Nat.mod_eq_of_lt hm, one_mul, ← Nat.pow_mod]
+theorem pr_286721 : Nat.Prime 286721 := by norm_num
 
-def memB (x : ℕ) : List ℕ → Bool
-  | [] => false
-  | y :: ys => Nat.beq x y || memB x ys
+theorem pr_4829441 : Nat.Prime 4829441 := by norm_num
 
-theorem mem_of_memB {x : ℕ} : ∀ {l : List ℕ}, memB x l = true → x ∈ l
-  | [], h => by simp [memB] at h
-  | y :: ys, h => by
-    simp only [memB, Bool.or_eq_true, Nat.beq_eq] at h
-    rcases h with rfl | h
-    · exact List.mem_cons_self
-    · exact List.mem_cons_of_mem _ (mem_of_memB h)
+theorem pr_2533457791 : Nat.Prime 2533457791 :=
+  lc 3 [2, 3, 3, 3, 5, 9383177]
 
-theorem not_mem_of_memB {x : ℕ} : ∀ {l : List ℕ}, memB x l = false → x ∉ l
-  | [], _ => by simp
-  | y :: ys, h => by
-    simp only [memB, Bool.or_eq_false_iff] at h
-    obtain ⟨h1, h2⟩ := h
-    intro hm
-    rcases List.mem_cons.mp hm with rfl | hm
-    · simp at h1
-    · exact not_mem_of_memB h2 hm
+theorem pr_43609206983 : Nat.Prime 43609206983 :=
+  lc 5 [2, 11, 29, 68352989]
 
-def allMem (P : List ℕ) : List ℕ → Bool
-  | [] => true
-  | x :: xs => memB x P && allMem P xs
+theorem pr_122103273541 : Nat.Prime 122103273541 :=
+  lc 2 [2, 2, 3, 5, 23, 88480633]
 
-theorem allMem_spec {P : List ℕ} : ∀ {l : List ℕ}, allMem P l = true → ∀ x ∈ l, x ∈ P
-  | [], _ => by simp
-  | y :: ys, h => by
-    simp only [allMem, Bool.and_eq_true] at h
-    intro x hx
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact mem_of_memB h.1
-    · exact allMem_spec h.2 x hx
+theorem pr_34921536232727 : Nat.Prime 34921536232727 :=
+  lc 5 [2, 11, 13, 122103273541] (by simp [pr_122103273541] <;> norm_num)
 
-def prodL : List ℕ → ℕ
-  | [] => 1
-  | x :: xs => x * prodL xs
+theorem pr_10346106141738378659 : Nat.Prime 10346106141738378659 :=
+  lc 2 [2, 317, 6441307, 2533457791] (by simp [pr_2533457791] <;> norm_num)
 
-theorem prodL_eq : ∀ l : List ℕ, prodL l = l.prod
-  | [] => rfl
-  | x :: xs => by rw [prodL, prodL_eq xs, List.prod_cons]
+theorem pr_20692212283476757319 : Nat.Prime 20692212283476757319 :=
+  lc 7 [2, 10346106141738378659] (by simp [pr_10346106141738378659] <;> norm_num)
 
-def allNe (g p e : ℕ) : List ℕ → Bool
-  | [] => true
-  | q :: qs => !Nat.beq (powMod g (e / q) p) 1 && allNe g p e qs
+theorem pr_320045417639432209714433 : Nat.Prime 320045417639432209714433 :=
+  lc 3 [2, 2, 2, 2, 2, 2, 2, 2, 157, 228023, 34921536232727] (by simp [pr_34921536232727] <;> norm_num)
 
-theorem allNe_spec {g p e : ℕ} : ∀ {l : List ℕ}, allNe g p e l = true →
-    ∀ q ∈ l, powMod g (e / q) p ≠ 1
-  | [], _ => by simp
-  | y :: ys, h => by
-    simp only [allNe, Bool.and_eq_true, Bool.not_eq_true'] at h
-    intro q hq
-    rcases List.mem_cons.mp hq with rfl | hq
-    · exact Nat.ne_of_beq_eq_false h.1
-    · exact allNe_spec h.2 q hq
+theorem pr_87529799048005908903783316481 : Nat.Prime 87529799048005908903783316481 :=
+  lc 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 11, 157, 239, 7211, 131711, 43609206983] (by simp [pr_43609206983] <;> norm_num)
 
-def entryOK (P : List ℕ) (p g : ℕ) (fs : List ℕ) : Bool :=
-  Nat.blt 1 p && Nat.beq (prodL fs) (p - 1) && allMem P fs &&
-    Nat.beq (powMod g (p - 1) p) 1 && allNe g p (p - 1) fs
-
-abbrev Entry := ℕ × ℕ × List ℕ
-
-def primesOf (t : List Entry) : List ℕ := 2 :: t.map Prod.fst
-
-def tableAll (P : List ℕ) : List Entry → Bool
-  | [] => true
-  | (p, g, fs) :: t => entryOK P p g fs && tableAll P t
-
-def tableOK (t : List Entry) : Bool := tableAll (primesOf t) t
-
-theorem tableAll_spec {P : List ℕ} : ∀ {t : List Entry}, tableAll P t = true →
-    ∀ e ∈ t, entryOK P e.1 e.2.1 e.2.2 = true
-  | [], _ => by simp
-  | (p, g, fs) :: t, h => by
-    simp only [tableAll, Bool.and_eq_true] at h
-    intro e he
-    rcases List.mem_cons.mp he with rfl | he
-    · exact h.1
-    · exact tableAll_spec h.2 e he
-
-theorem zmod_pow_eq {p : ℕ} (hp : 1 < p) (g e : ℕ) :
-    (g : ZMod p) ^ e = ((powMod g e p : ℕ) : ZMod p) := by
-  rw [powMod_eq hp, ZMod.natCast_mod, Nat.cast_pow]
-
-theorem prime_of_entry {P : List ℕ} {p g : ℕ} {fs : List ℕ} (hfs : ∀ q ∈ fs, q.Prime)
-    (h : entryOK P p g fs = true) : p.Prime := by
-  simp only [entryOK, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
-  obtain ⟨⟨⟨⟨hp, hprod⟩, -⟩, h1⟩, h2⟩ := h
-  rw [prodL_eq] at hprod
-  have hne := allNe_spec h2
-  refine lucas_primality p (g : ZMod p) ?_ ?_
-  · rw [zmod_pow_eq hp, h1, Nat.cast_one]
-  · intro q hq hqd
-    have hmem : q ∈ fs := by
-      rw [← hprod] at hqd
-      obtain ⟨r, hr, hqr⟩ := (Prime.dvd_prod_iff hq.prime).mp hqd
-      rwa [(Nat.prime_dvd_prime_iff_eq hq (hfs r hr)).mp hqr]
-    rw [zmod_pow_eq hp]
-    intro heq
-    apply hne q hmem
-    have := (ZMod.natCast_eq_natCast_iff' (powMod g ((p - 1) / q) p) 1 p).mp
-      (by rw [heq, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt (by rw [powMod_eq hp]; exact Nat.mod_lt _ (by omega)),
-      Nat.mod_eq_of_lt hp] at this
-
-theorem table_sound {t : List Entry} (h : tableOK t = true) : ∀ p ∈ primesOf t, p.Prime := by
-  have hall := tableAll_spec h
-  intro p
-  induction p using Nat.strong_induction_on with
-  | _ p ih =>
-    intro hp
-    rcases List.mem_cons.mp hp with rfl | hp
-    · exact Nat.prime_two
-    obtain ⟨⟨p', g, fs⟩, he, rfl⟩ := List.mem_map.mp hp
-    have hE := hall _ he
-    refine prime_of_entry (P := primesOf t) (g := g) ?_ hE
-    simp only [entryOK, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hE
-    obtain ⟨⟨⟨⟨hp1, hprod⟩, hmemP⟩, -⟩, -⟩ := hE
-    rw [prodL_eq] at hprod
-    intro q hq
-    have hlt : q < p' := by
-      have := Nat.le_of_dvd (by omega) (hprod ▸ List.dvd_prod hq)
-      omega
-    exact ih q hlt (allMem_spec hmemP q hq)
-
-
-
-
-private def entries : List Entry := [
-  (3,2,[2]),
-  (5,2,[2, 2]),
-  (7,3,[2, 3]),
-  (11,2,[2, 5]),
-  (13,2,[2, 2, 3]),
-  (17,3,[2, 2, 2, 2]),
-  (19,2,[2, 3, 3]),
-  (23,5,[2, 11]),
-  (29,2,[2, 2, 7]),
-  (31,3,[2, 3, 5]),
-  (37,2,[2, 2, 3, 3]),
-  (41,6,[2, 2, 2, 5]),
-  (53,2,[2, 2, 13]),
-  (59,2,[2, 29]),
-  (71,7,[2, 5, 7]),
-  (73,5,[2, 2, 2, 3, 3]),
-  (79,3,[2, 3, 13]),
-  (83,2,[2, 41]),
-  (103,5,[2, 3, 17]),
-  (157,5,[2, 2, 3, 13]),
-  (223,3,[2, 3, 37]),
-  (239,7,[2, 7, 17]),
-  (317,2,[2, 2, 79]),
-  (439,15,[2, 3, 73]),
-  (569,3,[2, 2, 2, 71]),
-  (683,5,[2, 11, 31]),
-  (761,6,[2, 2, 2, 5, 19]),
-  (1061,2,[2, 2, 5, 53]),
-  (1367,5,[2, 683]),
-  (1523,2,[2, 761]),
-  (2029,2,[2, 2, 3, 13, 13]),
-  (4957,2,[2, 2, 3, 7, 59]),
-  (6367,3,[2, 3, 1061]),
-  (7211,2,[2, 5, 7, 103]),
-  (13171,11,[2, 3, 5, 439]),
-  (14081,3,[2, 2, 2, 2, 2, 2, 2, 2, 5, 11]),
-  (37019,2,[2, 83, 223]),
-  (40193,3,[2, 2, 2, 2, 2, 2, 2, 2, 157]),
-  (91381,17,[2, 2, 3, 5, 1523]),
-  (106627,2,[2, 3, 13, 1367]),
-  (131711,13,[2, 5, 13171]),
-  (228023,5,[2, 23, 4957]),
-  (229213,2,[2, 2, 3, 3, 6367]),
-  (286721,11,[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 7]),
-  (4829441,3,[2, 2, 2, 2, 2, 2, 2, 2, 5, 7, 7, 7, 11]),
-  (6441307,2,[2, 3, 29, 37019]),
-  (9383177,5,[2, 2, 2, 11, 106627]),
-  (44008897,15,[2, 2, 2, 2, 2, 2, 3, 229213]),
-  (68352989,2,[2, 2, 11, 17, 91381]),
-  (88480633,7,[2, 2, 2, 3, 23, 79, 2029]),
-  (2533457791,3,[2, 3, 3, 3, 5, 9383177]),
-  (43609206983,5,[2, 11, 29, 68352989]),
-  (122103273541,2,[2, 2, 3, 5, 23, 88480633]),
-  (34921536232727,5,[2, 11, 13, 122103273541]),
-  (10346106141738378659,2,[2, 317, 6441307, 2533457791]),
-  (20692212283476757319,7,[2, 10346106141738378659]),
-  (320045417639432209714433,3,[2, 2, 2, 2, 2, 2, 2, 2, 157, 228023, 34921536232727]),
-  (87529799048005908903783316481,3,[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 11, 157, 239, 7211, 131711, 43609206983]),
-  (12336233736216589035035405211169537,5,[2, 2, 2, 2, 2, 2, 2, 2, 3, 31, 569, 44008897, 20692212283476757319])
-]
-private theorem valid : tableOK entries = true := by decide +kernel
-theorem pr_12336233736216589035035405211169537 : Nat.Prime 12336233736216589035035405211169537 := table_sound valid _ (by decide +kernel)
-theorem pr_14081 : Nat.Prime 14081 := table_sound valid _ (by decide +kernel)
-theorem pr_286721 : Nat.Prime 286721 := table_sound valid _ (by decide +kernel)
-theorem pr_4829441 : Nat.Prime 4829441 := table_sound valid _ (by decide +kernel)
-theorem pr_40193 : Nat.Prime 40193 := table_sound valid _ (by decide +kernel)
-theorem pr_320045417639432209714433 : Nat.Prime 320045417639432209714433 := table_sound valid _ (by decide +kernel)
-theorem pr_87529799048005908903783316481 : Nat.Prime 87529799048005908903783316481 := table_sound valid _ (by decide +kernel)
+theorem pr_12336233736216589035035405211169537 : Nat.Prime 12336233736216589035035405211169537 :=
+  lc 5 [2, 2, 2, 2, 2, 2, 2, 2, 3, 31, 569, 44008897, 20692212283476757319] (by simp [pr_20692212283476757319] <;> norm_num)
 
 end Seed72Pratt
 

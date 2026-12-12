@@ -4,42 +4,16 @@ open scoped BigOperators
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (facts kernel_balance_one one_add_pow_dvd_of_odd_mul prime_dvd_prime_pow)
 
-private theorem prime_in_certificate {q : ℕ} (hq : q.Prime)
-    (factors : List (ℕ × ℕ)) (hprime : ∀ r ∈ factors, r.1.Prime)
-    (hd : q ∣ (factors.map fun r => r.1 ^ r.2).prod) :
-    ∃ r ∈ factors, q = r.1 := by
-  induction factors with
-  | nil =>
-      exact (hq.not_dvd_one (by simpa using hd)).elim
-  | cons r rs ih =>
-      rw [List.map_cons, List.prod_cons] at hd
-      rcases hq.dvd_mul.mp hd with h | h
-      · exact ⟨r, by simp, (Nat.prime_dvd_prime_iff_eq hq (hprime r (by simp))).mp
-          (hq.dvd_of_dvd_pow h)⟩
-      · obtain ⟨s, hs, he⟩ := ih (fun t ht => hprime t (List.mem_cons_of_mem _ ht)) h
-        exact ⟨s, List.mem_cons_of_mem _ hs, he⟩
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-private theorem certified_prime (p a : ℕ) (factors : List (ℕ × ℕ))
-    (hfac : p - 1 = (factors.map fun r => r.1 ^ r.2).prod)
-    (hprime : ∀ r ∈ factors, r.1.Prime)
-    (hfull : (a : ZMod p) ^ (p - 1) = 1)
-    (hproper : ∀ r ∈ factors, (a : ZMod p) ^ ((p - 1) / r.1) ≠ 1) :
-    p.Prime := by
-  apply lucas_primality p (a : ZMod p) hfull
-  intro q hq hd
-  rw [hfac] at hd
-  obtain ⟨r, hr, rfl⟩ := prime_in_certificate hq factors hprime hd
-  exact hproper r hr
-
-private theorem prime_595613411201 : Nat.Prime 595613411201 := by
-  refine certified_prime 595613411201 11 [(2, 7), (5, 2), (383, 1), (485977, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
-  · intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl <;> norm_num
-  · intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+private theorem prime_595613411201 : Nat.Prime 595613411201 :=
+  lc 11 [2, 2, 2, 2, 2, 2, 2, 5, 5, 383, 485977]
 
 private theorem seed_dvd {p d : ℕ} (h : (2 : ZMod p) ^ d = -1) : p ∣ 2 ^ d + 1 := by
   apply (ZMod.natCast_eq_zero_iff _ _).mp
